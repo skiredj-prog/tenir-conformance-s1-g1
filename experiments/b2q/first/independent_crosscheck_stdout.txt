@@ -1,0 +1,8 @@
+{
+  "n_sequences": 53,
+  "status_queries_ideal": 93,
+  "blocked_retries_queries_unavailable": 96,
+  "false_negative_query_replies": 61,
+  "sequences_with_false_negative": 31,
+  "false_final_nonexecution_claims": 25
+}
