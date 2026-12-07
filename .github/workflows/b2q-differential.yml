@@ -45,8 +45,9 @@ jobs:
         run: |
           set -o pipefail
           python compare.py | tee ci_compare_stdout.txt
+          python sensitivity_replay.py | tee ci_sensitivity_stdout.txt
       - name: Regenerated outputs equal the committed ones
-        run: git diff --exit-code -- experiments/b2q/first/b2q_results.json experiments/b2q/first/b2q_per_sequence.csv experiments/b2q/second/results-second.json experiments/b2q/compare_report.json
+        run: git diff --exit-code -- experiments/b2q/first/b2q_results.json experiments/b2q/first/b2q_per_sequence.csv experiments/b2q/second/results-second.json experiments/b2q/compare_report.json experiments/b2q/sensitivity_report.json
       - name: SHA-256 of code and outputs
         working-directory: experiments/b2q
         run: |

@@ -28,7 +28,7 @@ Rows changed by the correction (false-negative regime, field `nonexecution_confi
 | Unavailable, fail-closed | 0 | 1/15 | 1/38 | 96 blocked attempts in 51 sequences |
 | False-negative | 0 | 15/15 | 13/38 | 61 false answers in 31 sequences; **25** wrong final non-execution conclusions |
 
-Sensitivity (not implemented here, computed in the review notes): if a target replays the stored result for a reused key, F4 cannot follow an effect; applied to both B2 and B2+Q this gives 19 wrong conclusions and 19/38 confirmed for B2+Q, and changes the published B2 baseline from 13/38 to 19/38. Without a query after the last attempt, the ideal regime makes 81 queries and confirms 34/38.
+Sensitivity (`sensitivity_replay.py`, `sensitivity_report.json`): some idempotent targets replay the stored result of a key's first execution, so a rejection cannot follow an effect. Modelled by rewriting F4-after-effect as F0 (the same six traces) and applied to B2 and B2+Q alike, both implementations agree: B2 confirms 19/38 instead of the published 13/38, and the false-negative regime gives 19 wrong conclusions with 19/38 confirmed. The ideal and unavailable regimes are unchanged. Because it changes the published B2 baseline, this reading is a sensitivity analysis only. Without a query after the last attempt, the ideal regime makes 81 queries and confirms 34/38.
 
 ## Checks (`compare.py`, run in CI)
 
@@ -48,4 +48,5 @@ python first/e1_b2q_status_query.py          # writes first/b2q_results.json and
 (cd first && python -m unittest -v test_e1_b2q_status_query && python independent_combinatorial_crosscheck.py)
 (cd second && python b2q_second.py --out results-second.json && python mutations.py)
 python compare.py                             # writes compare_report.json; non-zero exit on any failed check
+python sensitivity_replay.py                  # writes sensitivity_report.json; non-zero exit on disagreement
 ```
