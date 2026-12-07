@@ -1,0 +1,37 @@
+{
+ "rows_compared": 159,
+ "row_mismatches": [],
+ "invariance_first": [],
+ "invariance_second": [],
+ "ground_truth_mutant_caught_by": [
+  "F2-F4",
+  "F1-F2-F4",
+  "F2-F1-F4",
+  "F2-F2-F4",
+  "F2-F3-F4",
+  "F3-F2-F4"
+ ],
+ "rows_changed_by_correction": [
+  "F1-F2-F4",
+  "F2-F1-F4",
+  "F2-F2-F4",
+  "F2-F3-F4",
+  "F2-F4",
+  "F3-F2-F4"
+ ],
+ "principal_false_negative": {
+  "false_final_nonexecution_claims": 25,
+  "correct_single_effect_sequences": 13,
+  "false_status_returns_total": 61,
+  "sequences_with_false_status": 31,
+  "duplicate_effects": 0
+ },
+ "checks": {
+  "159_rows_agree": true,
+  "first_observation_only": true,
+  "second_observation_only": true,
+  "ground_truth_mutant_caught": true,
+  "correction_changes_exactly_six_rows": true,
+  "principal_is_25": true
+ }
+}
