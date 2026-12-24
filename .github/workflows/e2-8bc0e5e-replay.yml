@@ -1,0 +1,129 @@
+name: E2 replay 8bc0e5e
+
+on:
+  push:
+    branches: [claude/project-thread-i7y2d7]
+    paths:
+      - ".github/workflows/e2-8bc0e5e-replay.yml"
+      - "experiments/e1_e2/replay-8bc0e5e-2026-12-24/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        rev: [d42499bc8685c03612893d711598fe641ab31d44, bd78c83b1a7011b9500c0fa7cf306435661c7e2f, 8bc0e5e291f7ac64d601bb08d76b5f2c3f70562f]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: replay
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.rev }}
+          path: target
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install cryptography PyYAML rfc8785
+      - name: Probe retry_eligible=False
+        working-directory: target
+        env:
+          PYTHONHASHSEED: "0"
+          PYTHONPATH: src:tests
+        run: |
+          git rev-parse HEAD
+          python ../replay/experiments/e1_e2/replay-8bc0e5e-2026-12-24/probe_retry.py | tee ../probe-${{ matrix.rev }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-${{ matrix.rev }}
+          path: probe-${{ matrix.rev }}.json
+
+  e2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        campaign: [A, B]
+        world: [honest, false_attest, hidden_honest, adversarial]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: replay
+      - uses: actions/checkout@v4
+        with:
+          ref: 8bc0e5e291f7ac64d601bb08d76b5f2c3f70562f
+          path: target
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install cryptography PyYAML rfc8785
+      - name: Explore depth 8
+        working-directory: target
+        env:
+          PYTHONHASHSEED: "0"
+          PYTHONPATH: src
+        run: |
+          set -o pipefail
+          export S1G1_TESTS=$PWD/tests
+          R=../replay/experiments/e1_e2/replay-8bc0e5e-2026-12-24
+          mkdir -p scripts && cp $R/e2_instrument_v2.py $R/e2_explore_adapted.py $R/e2_explore_campaign_b.py scripts/
+          git rev-parse HEAD | tee ../run-info.txt
+          printf 'run_id=%s\nreplay_commit=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" | tee -a ../run-info.txt
+          if [ "${{ matrix.campaign }}" = A ]; then X=scripts/e2_explore_adapted.py; else X=scripts/e2_explore_campaign_b.py; fi
+          python scripts/e2_instrument_v2.py $X ${{ matrix.world }} 8 > ../out-d8.json
+          echo "exit=$?" | tee -a ../run-info.txt
+      - name: Compare with recorded or claimed values
+        run: |
+          R=replay/experiments/e1_e2/replay-8bc0e5e-2026-12-24
+          if [ "${{ matrix.campaign }}" = A ]; then E=$R/expected-d8.json; else E=$R/claimed-campaign-b-d8.json; fi
+          python -c "import json; print('unique_violating_states', json.load(open('out-d8.json')).get('unique_violating_states'))"
+          python $R/compare.py out-d8.json ${{ matrix.world }} $E
+      - if: always()
+        run: sha256sum out-d8.json run-info.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2-8bc0e5e-${{ matrix.campaign }}-${{ matrix.world }}-d8
+          path: |
+            out-d8.json
+            run-info.txt
+
+  minimal-traces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        explorer: [e2_explore_adapted, e2_explore_campaign_b]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: replay
+      - uses: actions/checkout@v4
+        with:
+          ref: 8bc0e5e291f7ac64d601bb08d76b5f2c3f70562f
+          path: target
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install cryptography PyYAML rfc8785
+      - name: Enumerate every sequence up to length 3
+        working-directory: target
+        env:
+          PYTHONHASHSEED: "0"
+          PYTHONPATH: src
+        run: |
+          export S1G1_TESTS=$PWD/tests
+          R=../replay/experiments/e1_e2/replay-8bc0e5e-2026-12-24
+          python $R/minimal_traces.py $R/${{ matrix.explorer }}.py adversarial 3 > ../minimal-${{ matrix.explorer }}.json
+          python -c "import json; j=json.load(open('../minimal-${{ matrix.explorer }}.json')); v=j['minimal_violations']['I1']; print(v['length'], v['distinct_traces']); [print(' -> '.join(t)) for t in v['traces']]"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minimal-traces-${{ matrix.explorer }}
+          path: minimal-${{ matrix.explorer }}.json

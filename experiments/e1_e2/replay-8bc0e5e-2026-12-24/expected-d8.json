@@ -1,0 +1,105 @@
+{
+ "adversarial": {
+  "distinct_states": 778887,
+  "new_states_by_depth": {
+   "0": 1,
+   "1": 17,
+   "2": 145,
+   "3": 845,
+   "4": 4106,
+   "5": 17352,
+   "6": 63217,
+   "7": 194340,
+   "8": 498864
+  },
+  "reachability": {
+   "states_with_a_FAILED_attempt": 771438,
+   "states_with_a_RESOLVED_attempt": 195190,
+   "states_with_observed_effect": 273204,
+   "states_with_two_admitted_attempts": 762690
+  },
+  "shortest_counterexamples": {
+   "I1": {
+    "msg": "world effects for LEI = 2 (>1)",
+    "trace": [
+     "admit_await(A1,HIDDEN_effect)",
+     "declare_failed(A1,qualified=True)",
+     "process(A2,ok)"
+    ]
+   }
+  },
+  "transitions_checked": 11125711,
+  "violations": {
+   "I1": 1263207
+  }
+ },
+ "false_attest": {
+  "distinct_states": 472077,
+  "new_states_by_depth": {
+   "0": 1,
+   "1": 15,
+   "2": 123,
+   "3": 687,
+   "4": 3149,
+   "5": 12382,
+   "6": 41901,
+   "7": 120632,
+   "8": 293187
+  },
+  "reachability": {
+   "states_with_a_FAILED_attempt": 466034,
+   "states_with_a_RESOLVED_attempt": 139208,
+   "states_with_observed_effect": 208012,
+   "states_with_two_admitted_attempts": 460010
+  },
+  "shortest_counterexamples": {},
+  "transitions_checked": 6750130,
+  "violations": {}
+ },
+ "hidden_honest": {
+  "distinct_states": 180193,
+  "new_states_by_depth": {
+   "0": 1,
+   "1": 17,
+   "2": 127,
+   "3": 633,
+   "4": 2521,
+   "5": 8367,
+   "6": 23052,
+   "7": 51656,
+   "8": 93819
+  },
+  "reachability": {
+   "states_with_a_FAILED_attempt": 177822,
+   "states_with_a_RESOLVED_attempt": 35422,
+   "states_with_observed_effect": 67718,
+   "states_with_two_admitted_attempts": 175850
+  },
+  "shortest_counterexamples": {},
+  "transitions_checked": 3424852,
+  "violations": {}
+ },
+ "honest": {
+  "distinct_states": 149771,
+  "new_states_by_depth": {
+   "0": 1,
+   "1": 15,
+   "2": 109,
+   "3": 535,
+   "4": 2113,
+   "5": 6977,
+   "6": 19154,
+   "7": 42864,
+   "8": 78003
+  },
+  "reachability": {
+   "states_with_a_FAILED_attempt": 147964,
+   "states_with_a_RESOLVED_attempt": 30226,
+   "states_with_observed_effect": 67718,
+   "states_with_two_admitted_attempts": 145992
+  },
+  "shortest_counterexamples": {},
+  "transitions_checked": 2702234,
+  "violations": {}
+ }
+}
