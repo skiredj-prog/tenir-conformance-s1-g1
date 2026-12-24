@@ -1,6 +1,8 @@
 # tenir-conformance-s1-g1
 S1 G0+G1 executable harness for REG/TENIR — Evidence Lost After Commit (candidate operational definition + self-contained harness). Not a validation of production REG.
 
+Every document of this repository is classified in the [documentation index](docs/README.md).
+
 ## S11 scope and limitations
 
 > **Trust anchor.** The signed Realm-manifest loader (introduced in follow-up PR #13) accepts the public key from the caller. A signed trust-root lookup is not yet implemented. Until it is, the caller controls what is trusted.
