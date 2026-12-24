@@ -1,0 +1,81 @@
+{
+  "disagreements": [],
+  "expected_mismatches": [],
+  "literal": {
+    "B2": {
+      "blocked_retry_attempts": 0,
+      "correct_no_effect_sequences": 1,
+      "correct_single_effect_sequences": 13,
+      "duplicate_effects": 0,
+      "false_final_nonexecution_claims": 0,
+      "status_queries_total": 0
+    },
+    "B2Q_false_negative": {
+      "blocked_retry_attempts": 0,
+      "correct_no_effect_sequences": 15,
+      "correct_single_effect_sequences": 13,
+      "duplicate_effects": 0,
+      "false_final_nonexecution_claims": 25,
+      "status_queries_total": 123
+    },
+    "B2Q_ideal": {
+      "blocked_retry_attempts": 0,
+      "correct_no_effect_sequences": 15,
+      "correct_single_effect_sequences": 38,
+      "duplicate_effects": 0,
+      "false_final_nonexecution_claims": 0,
+      "status_queries_total": 93
+    },
+    "B2Q_none": {
+      "blocked_retry_attempts": 96,
+      "correct_no_effect_sequences": 1,
+      "correct_single_effect_sequences": 1,
+      "duplicate_effects": 0,
+      "false_final_nonexecution_claims": 0,
+      "status_queries_total": 51
+    }
+  },
+  "replay": {
+    "B2": {
+      "blocked_retry_attempts": 0,
+      "correct_no_effect_sequences": 1,
+      "correct_single_effect_sequences": 19,
+      "duplicate_effects": 0,
+      "false_final_nonexecution_claims": 0,
+      "status_queries_total": 0
+    },
+    "B2Q_false_negative": {
+      "blocked_retry_attempts": 0,
+      "correct_no_effect_sequences": 15,
+      "correct_single_effect_sequences": 19,
+      "duplicate_effects": 0,
+      "false_final_nonexecution_claims": 19,
+      "status_queries_total": 123
+    },
+    "B2Q_ideal": {
+      "blocked_retry_attempts": 0,
+      "correct_no_effect_sequences": 15,
+      "correct_single_effect_sequences": 38,
+      "duplicate_effects": 0,
+      "false_final_nonexecution_claims": 0,
+      "status_queries_total": 93
+    },
+    "B2Q_none": {
+      "blocked_retry_attempts": 96,
+      "correct_no_effect_sequences": 1,
+      "correct_single_effect_sequences": 1,
+      "duplicate_effects": 0,
+      "false_final_nonexecution_claims": 0,
+      "status_queries_total": 51
+    }
+  },
+  "rewritten_traces": [
+    "F1-F2-F4",
+    "F2-F1-F4",
+    "F2-F2-F4",
+    "F2-F3-F4",
+    "F2-F4",
+    "F3-F2-F4"
+  ],
+  "semantics": "stored-result replay: F4 after an effect is observed as F0"
+}

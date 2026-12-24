@@ -1,0 +1,60 @@
+name: B2Q differential test
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/b2q-differential.yml"
+      - "experiments/b2q/**"
+      - "experiments/e1_e2/e1_baseline.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  b2q:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record environment
+        run: |
+          python --version
+          uname -a
+          git rev-parse HEAD
+      - name: First implementation, tests and cross-check
+        working-directory: experiments/b2q/first
+        run: |
+          set -o pipefail
+          python e1_b2q_status_query.py | tee ci_run_stdout.txt
+          python -m unittest -v test_e1_b2q_status_query 2>&1 | tee ci_tests_stdout.txt
+          python independent_combinatorial_crosscheck.py | tee ci_crosscheck_stdout.txt
+      - name: Second implementation and mutations
+        working-directory: experiments/b2q/second
+        run: |
+          set -o pipefail
+          python b2q_second.py --out results-second.json | tee ci_run_second.txt
+          python mutations.py | tee ci_mutations.txt
+      - name: Differential comparison
+        working-directory: experiments/b2q
+        run: |
+          set -o pipefail
+          python compare.py | tee ci_compare_stdout.txt
+          python sensitivity_replay.py | tee ci_sensitivity_stdout.txt
+      - name: Regenerated outputs equal the committed ones
+        run: git diff --exit-code -- experiments/b2q/first/b2q_results.json experiments/b2q/first/b2q_per_sequence.csv experiments/b2q/second/results-second.json experiments/b2q/compare_report.json experiments/b2q/sensitivity_report.json
+      - name: SHA-256 of code and outputs
+        working-directory: experiments/b2q
+        run: |
+          find . -type f \( -name '*.py' -o -name '*.json' -o -name '*.csv' -o -name '*.md' -o -name 'ci_*.txt' \) | sort | xargs sha256sum | tee ci_SHA256SUMS.txt
+      - name: Upload evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: b2q-differential-evidence
+          path: experiments/b2q/
+          if-no-files-found: error

@@ -1,0 +1,7 @@
+rows compared: 159 | rows differing: 6
+('F2-F4', 'false_negative', {'nonexecution_confirmed': (0, 1)})
+('F1-F2-F4', 'false_negative', {'nonexecution_confirmed': (0, 1)})
+('F2-F1-F4', 'false_negative', {'nonexecution_confirmed': (0, 1)})
+('F2-F2-F4', 'false_negative', {'nonexecution_confirmed': (0, 1)})
+('F2-F3-F4', 'false_negative', {'nonexecution_confirmed': (0, 1)})
+('F3-F2-F4', 'false_negative', {'nonexecution_confirmed': (0, 1)})

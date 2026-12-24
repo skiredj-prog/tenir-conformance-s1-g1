@@ -1,0 +1,13 @@
+test_client_uses_observations_only (test_e1_b2q_status_query.E1B2QTests.test_client_uses_observations_only) ... ok
+test_example_paths (test_e1_b2q_status_query.E1B2QTests.test_example_paths) ... ok
+test_false_negative_but_target_dedup (test_e1_b2q_status_query.E1B2QTests.test_false_negative_but_target_dedup) ... ok
+test_ideal_B2Q (test_e1_b2q_status_query.E1B2QTests.test_ideal_B2Q) ... ok
+test_original_b1 (test_e1_b2q_status_query.E1B2QTests.test_original_b1) ... ok
+test_original_b2 (test_e1_b2q_status_query.E1B2QTests.test_original_b2) ... ok
+test_sequence_universe (test_e1_b2q_status_query.E1B2QTests.test_sequence_universe) ... ok
+test_unavailable_fail_closed (test_e1_b2q_status_query.E1B2QTests.test_unavailable_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
