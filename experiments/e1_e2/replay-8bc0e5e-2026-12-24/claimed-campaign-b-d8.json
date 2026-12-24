@@ -1,0 +1,6 @@
+{
+ "honest": {"distinct_states": 175679, "transitions_checked": 3257224, "violations": {}},
+ "false_attest": {"distinct_states": 543779, "transitions_checked": 8017596, "violations": {}},
+ "hidden_honest": {"distinct_states": 206101, "transitions_checked": 4029770, "violations": {}},
+ "adversarial": {"distinct_states": 921199, "transitions_checked": 13478667, "violations": {"I1": 1425153}}
+}
