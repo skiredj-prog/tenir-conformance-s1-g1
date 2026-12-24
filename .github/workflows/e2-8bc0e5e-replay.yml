@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        rev: [d42499b, bd78c83, 8bc0e5e]
+        rev: [d42499bc8685c03612893d711598fe641ab31d44, bd78c83b1a7011b9500c0fa7cf306435661c7e2f, 8bc0e5e291f7ac64d601bb08d76b5f2c3f70562f]
     steps:
       - uses: actions/checkout@v4
         with:
