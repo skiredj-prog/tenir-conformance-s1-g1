@@ -1,0 +1,90 @@
+name: E2 replay 8bc0e5e
+
+on:
+  push:
+    branches: [claude/project-thread-i7y2d7]
+    paths:
+      - ".github/workflows/e2-8bc0e5e-replay.yml"
+      - "experiments/e1_e2/replay-8bc0e5e-2026-12-24/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        rev: [d42499b, bd78c83, 8bc0e5e]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: replay
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.rev }}
+          path: target
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install cryptography PyYAML rfc8785
+      - name: Probe retry_eligible=False
+        working-directory: target
+        env:
+          PYTHONHASHSEED: "0"
+          PYTHONPATH: src:tests
+        run: |
+          git rev-parse HEAD
+          python ../replay/experiments/e1_e2/replay-8bc0e5e-2026-12-24/probe_retry.py | tee ../probe-${{ matrix.rev }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-${{ matrix.rev }}
+          path: probe-${{ matrix.rev }}.json
+
+  e2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [honest, false_attest, hidden_honest, adversarial]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: replay
+      - uses: actions/checkout@v4
+        with:
+          ref: 8bc0e5e291f7ac64d601bb08d76b5f2c3f70562f
+          path: target
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install cryptography PyYAML rfc8785
+      - name: Explore depth 8
+        working-directory: target
+        env:
+          PYTHONHASHSEED: "0"
+          PYTHONPATH: src
+        run: |
+          set -o pipefail
+          export S1G1_TESTS=$PWD/tests
+          R=../replay/experiments/e1_e2/replay-8bc0e5e-2026-12-24
+          mkdir -p scripts && cp $R/e2_instrument.py $R/e2_explore_adapted.py scripts/
+          git rev-parse HEAD | tee ../run-info.txt
+          printf 'run_id=%s\nreplay_commit=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" | tee -a ../run-info.txt
+          python scripts/e2_instrument.py scripts/e2_explore_adapted.py ${{ matrix.world }} 8 > ../adapt-${{ matrix.world }}-d8.json
+          echo "exit=$?" | tee -a ../run-info.txt
+      - name: Compare with expected-d8.json
+        run: python replay/experiments/e1_e2/replay-8bc0e5e-2026-12-24/compare.py adapt-${{ matrix.world }}-d8.json ${{ matrix.world }} replay/experiments/e1_e2/replay-8bc0e5e-2026-12-24/expected-d8.json
+      - if: always()
+        run: sha256sum adapt-${{ matrix.world }}-d8.json run-info.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2-8bc0e5e-${{ matrix.world }}-d8
+          path: |
+            adapt-${{ matrix.world }}-d8.json
+            run-info.txt
